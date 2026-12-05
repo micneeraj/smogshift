@@ -117,6 +117,12 @@ async function handle(req, res) {
     const out = await gemini.ask(String(body.question || ''), plan, { apiKey: process.env.GEMINI_API_KEY });
     return send(res, 200, out);
   }
+  // Runs the real guard on a fixed sample bad reply. Never replaces the real explanation.
+  if (req.method === 'POST' && p === '/api/sample-guard') {
+    const body = await readBody(req);
+    const plan = planner.computePlan(body.input || {}, TIPS, body.accepted || {});
+    return send(res, 200, gemini.sampleGuard(plan));
+  }
   // One tiny Gemini call. Returns Google's status and message, never the key.
   if (req.method === 'GET' && p === '/api/health/gemini') {
     const key = gemini.cleanKey(process.env.GEMINI_API_KEY);

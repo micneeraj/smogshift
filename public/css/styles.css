@@ -411,3 +411,21 @@ details li { margin-bottom: 6px; }
   .change { grid-template-columns: auto minmax(0, 1fr) auto; }
   .change .toggle { grid-column: auto; justify-content: flex-end; }
 }
+
+/* ---- Strip note, Gemini panel, sample guard ---- */
+.strip-note { margin: 14px 0 0; font-size: 13px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+.hollow-key { width: 12px; height: 12px; border-radius: 50%; border: 2px dashed var(--ink-3); flex: none; }
+.gem-panel { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+.gem-panel > summary { list-style: none; }
+.gem-panel > summary::-webkit-details-marker { display: none; }
+.gem-body { margin-top: 12px; }
+.gem-body h3 { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-3); margin: 14px 0 6px; font-family: var(--font-body); }
+.gem-pre {
+  white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.5;
+  background: var(--glass-strong); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin: 0; color: var(--ink);
+  max-height: 260px; overflow: auto;
+}
+.gem-verdict { margin: 12px 0 0; font-size: 14px; color: var(--ink); }
+.sample-box { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line-strong); }
+.sample-tag { display: inline-block; margin: 8px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--warn); background: var(--warn-soft); padding: 3px 10px; border-radius: 999px; }
+.sample-text { font-style: italic; color: var(--ink-2); margin: 4px 0; }

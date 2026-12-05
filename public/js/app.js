@@ -140,7 +140,7 @@
       <div class="hero">
       <p class="eyebrow">Step 1</p>
       <h1 id="h-area">Where is your family?</h1>
-      <p class="lede">We show the nearest CPCB stations to your area, and how much the air differs across Delhi tonight.</p>
+      <p class="lede">We show the nearest CPCB stations to your area, and how much the air differs across Delhi at 5 Dec 2026, 8:00 PM IST.</p>
       </div>
       <div style="height:22px"></div>
 
@@ -175,14 +175,13 @@
       </div>
 
       <div class="card spread-card">
-        <h2>Across Delhi tonight</h2>
+        <h2>Across Delhi, 5 Dec 2026, 8:00 PM IST</h2>
         ${spread ? spreadStrip(r.stations) : ''}
         ${spread ? `<p class="spread" role="note">
           <span>Highest: <strong>${esc(spread.high.station)} ${esc(spread.high.avg)}</strong></span>
           <span>vs lowest: <strong>${esc(spread.low.station)} ${esc(spread.low.avg)}</strong></span>
           <span>difference <strong>${esc(spread.gap)}</strong></span>
         </p>` : ''}
-        ${spread && spread.unavailable.length ? `<p class="note-na">${spread.unavailable.map(esc).join(', ')}: Reading unavailable.</p>` : ''}
       </div>
 
       <div class="actions">
@@ -219,8 +218,8 @@
       <div class="value ${na ? 'na' : ''}">${na ? 'Reading unavailable' : esc(s.display)}</div>
       ${na
         ? ''
-        : `<div class="rank" style="--pos:${pos.toFixed(1)}%" role="img" aria-label="Ranked ${Math.round(pos)} percent of the way from lowest to highest tonight"></div>
-           <div class="rank-note">Lowest to highest tonight · range ${esc(s.min)} to ${esc(s.max)}</div>`}
+        : `<div class="rank" style="--pos:${pos.toFixed(1)}%" role="img" aria-label="Ranked ${Math.round(pos)} percent of the way from lowest to highest at 5 Dec 2026, 8:00 PM IST"></div>
+           <div class="rank-note">Lowest to highest at 5 Dec 2026, 8:00 PM IST · range ${esc(s.min)} to ${esc(s.max)}</div>`}
     </article>`;
   }
 
@@ -240,12 +239,13 @@
       })
       .join('');
     const none = hollow
-      .map((s) => `<span class="strip-dot hollow" style="left:100%" title="${esc(s.station)}: Reading unavailable"></span><span class="strip-label hollow edge-r" style="left:100%">${esc(s.station)}: Reading unavailable</span>`)
+      .map((s) => `<span class="strip-dot hollow" style="left:100%" title="${esc(s.station)}: Reading unavailable"></span>`)
       .join('');
-    return `<div class="strip" role="img" aria-label="All stations from lowest to highest tonight">
+    return `<div class="strip" role="img" aria-label="All stations from lowest to highest on 5 Dec 2026, 8:00 PM IST">
       <div class="strip-line"></div>${dots}${none}
     </div>
-    <div class="strip-scale"><span>Lowest tonight</span><span>Highest tonight</span></div>`;
+    <div class="strip-scale"><span>Lowest</span><span>Highest</span></div>
+    ${hollow.map((s) => `<p class="strip-note"><span class="hollow-key" aria-hidden="true"></span>${esc(s.station)}: Reading unavailable</p>`).join('')}`;
   }
 
   // ---------- Screen 2: Your family routine ----------
@@ -574,6 +574,7 @@
     });
     $('#qa-form').addEventListener('submit', askFollowUp);
     countUp();
+    bindSampleGuard();
     if (!state.explain) scheduleExplain(0);
   }
 
@@ -606,7 +607,48 @@
       : `<span class="badge">Template text${ex.note ? ' · ' + esc(ex.note) : ''}</span>`;
     return `${badge}
       <p style="margin-top:10px">${esc(ex.en).replace(/\n/g, '<br/>')}</p>
-      <p class="hi" lang="hi">${esc(ex.hi).replace(/\n/g, '<br/>')}</p>`;
+      <p class="hi" lang="hi">${esc(ex.hi).replace(/\n/g, '<br/>')}</p>
+      ${renderGemPanel(ex.debug)}`;
+  }
+
+  // "What was sent to Gemini": collapsed by default. Shows only the prompt, the reply and the guard verdict.
+  function renderGemPanel(debug) {
+    if (!debug) return '';
+    const prompt = debug.prompt ? esc(debug.prompt) : 'Gemini was not called for this request.';
+    const raw = debug.rawReply ? esc(debug.rawReply) : 'No reply came back.';
+    return `<details class="gem-panel">
+      <summary>What was sent to Gemini</summary>
+      <div class="gem-body">
+        <p class="small-print">This is the request for the current routine only. It holds the routine you entered and the receipt numbers.</p>
+        <h3>Prompt sent</h3>
+        <pre class="gem-pre">${prompt}</pre>
+        <h3>Reply received</h3>
+        <pre class="gem-pre">${raw}</pre>
+        <p class="gem-verdict"><strong>Guard:</strong> ${esc(debug.verdict)}</p>
+        <div class="sample-box">
+          <button type="button" class="btn ghost small" id="sample-guard-btn">See the guard on a sample bad reply</button>
+          <div id="sample-guard-out" role="status" aria-live="polite"></div>
+        </div>
+      </div>
+    </details>`;
+  }
+
+  // Runs the fixed sample through the real guard on the server. Shown only inside the panel.
+  function bindSampleGuard() {
+    const btn = document.getElementById('sample-guard-btn');
+    if (!btn) return;
+    btn.addEventListener('click', async () => {
+      const out = document.getElementById('sample-guard-out');
+      out.textContent = 'Running the sample…';
+      try {
+        const s = await api('/api/sample-guard', jsonPost({ input: state.input, accepted: state.accepted }));
+        out.innerHTML = `<p class="sample-tag">SAMPLE · not the real reply</p>
+          <p class="sample-text">“${esc(s.sample.en)}”</p>
+          <p class="gem-verdict"><strong>${esc(s.verdict)}</strong></p>`;
+      } catch (e) {
+        out.textContent = 'The sample could not run right now.';
+      }
+    });
   }
 
   function renderQa() {
@@ -629,7 +671,10 @@
         };
       }
       const box = $('#explain-box');
-      if (box) box.innerHTML = `<p class="eyebrow">Explained in English and Hindi</p>${renderExplain(state.explain)}`;
+      if (box) {
+        box.innerHTML = `<p class="eyebrow">Explained in English and Hindi</p>${renderExplain(state.explain)}`;
+        bindSampleGuard();
+      }
     }, delay);
   }
 
