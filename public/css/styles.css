@@ -57,8 +57,16 @@ body {
   outline: 3px solid #7cc7d8; outline-offset: 2px;
 }
 
-main { max-width: 980px; margin: 0 auto; padding: 22px 18px 40px; min-width: 0; }
+/* One centred column for all three screens, so the width and rhythm match. */
+main { width: 100%; max-width: 880px; margin: 0 auto; padding: 32px 20px 56px; min-width: 0; }
 main:focus { outline: none; }
+.screen { width: 100%; }
+.picked-tips ul { margin: 8px 0 0 18px; padding: 0; color: var(--ink); }
+.picked-tips li { margin: 4px 0; }
+.source-card { padding: 14px 18px; }
+.source-line { margin: 0; color: var(--ink-soft); }
+.source-line a { color: var(--sky-600); font-weight: 600; }
+.delta { white-space: normal; text-align: left; line-height: 1.35; }
 .card, .item, .change, .station, .metric, .screen { min-width: 0; }
 .card, .change, .item, .station { overflow-wrap: anywhere; }
 .screen { animation: rise 0.45s var(--ease); }
@@ -67,10 +75,10 @@ main:focus { outline: none; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-h1 { font-size: clamp(24px, 4vw, 32px); margin: 6px 0 6px; letter-spacing: -0.2px; }
+h1 { font-size: clamp(26px, 4vw, 34px); line-height: 1.15; margin: 8px 0 8px; letter-spacing: -0.4px; font-weight: 750; color: var(--smog-900); }
 h2 { font-size: 19px; margin: 0 0 10px; }
 h3 { font-size: 16px; margin: 0 0 6px; }
-.lede { color: var(--ink-soft); margin: 0 0 18px; max-width: 62ch; }
+.lede { color: var(--ink-soft); margin: 0 0 22px; font-size: 16px; }
 .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 1.2px; color: var(--sky-600); font-weight: 700; margin: 0; }
 
 .card {

@@ -10,20 +10,20 @@
   'use strict';
 
   const DIRTY_FUELS = ['wood', 'coal', 'kerosene', 'dung'];
+  const TIP_GROUPS = ['indoor-hack', 'sustainable'];
 
   function sum(list, f) {
     return list.reduce((acc, x) => acc + f(x), 0);
   }
-
   function round1(n) {
     return Math.round(n * 10) / 10;
   }
+  // Ends a sentence with a full stop only when it does not already end with punctuation.
+  function endS(s, mark = '.') {
+    const t = String(s).trim();
+    return /[.!?।]$/.test(t) ? t : t + mark;
+  }
 
-  // Input shape (see README): { activities, errands, home, permissions, members }
-  // activities: [{ id, name, kind: 'fixed'|'flexible', outdoor: bool, minutes, isTrip, mode, km }]
-  // errands:    [{ id, name, km, mode: 'car', canShare, altPossible }]
-  // home:       { rooms, cookingFuel, purifier }
-  // permissions:{ moveIndoors: bool }   (per-errand ticks live on each errand)
   function baseline(input) {
     const acts = input.activities || [];
     const errands = input.errands || [];
@@ -43,14 +43,12 @@
     return false;
   }
 
-  // Builds every candidate change from the input. Each change carries its own deltas,
-  // so a change can be removed without touching any other.
+  // Each candidate carries its own deltas, so removing one never touches another.
   function candidates(input, tips) {
     const acts = input.activities || [];
     const errands = input.errands || [];
     const out = [];
 
-    // 1. Flexible outdoor activities move indoors, only if the family allows it.
     if (input.permissions && input.permissions.moveIndoors) {
       acts
         .filter((a) => a.kind === 'flexible' && a.outdoor && (a.minutes || 0) > 0)
@@ -59,13 +57,14 @@
             id: 'move-indoor-' + a.id,
             group: 'indoor-move',
             title: `Move "${a.name}" indoors`,
-            detail: `${a.minutes} outdoor minutes become indoor minutes. Do it at home with windows shut.`,
+            titleHi: `"${a.name}" को घर के अंदर करें`,
+            detail: endS(`${a.minutes} outdoor minutes become indoor minutes. Do it at home with windows shut`),
+            detailHi: endS(`${a.minutes} बाहर के मिनट घर के अंदर के मिनट बन जाते हैं। खिड़कियाँ बंद रखकर घर पर करें`),
             delta: { carTrips: 0, kmDriven: 0, outdoorMinutes: -a.minutes },
           }),
         );
     }
 
-    // 2. Car errands the user ticked as "can share a trip" become one trip.
     const shareable = errands.filter((e) => e.mode === 'car' && e.canShare);
     const mergedIds = new Set();
     if (shareable.length >= 2) {
@@ -76,29 +75,27 @@
         id: 'share-trip',
         group: 'share-trip',
         title: `Combine ${shareable.map((e) => e.name).join(' and ')} into one trip`,
-        detail: `${shareable.length} car trips become 1. Assumed route = the longer errand distance.`,
-        delta: {
-          carTrips: -(shareable.length - 1),
-          kmDriven: round1(longest - total),
-          outdoorMinutes: 0,
-        },
+        titleHi: `${shareable.map((e) => e.name).join(' और ')} को एक यात्रा में मिलाएँ`,
+        detail: endS(`${shareable.length} car trips become 1. Assumed route is the longer errand distance`),
+        detailHi: endS(`${shareable.length} कार यात्राएँ 1 बन जाएँगी। मान्यता: मार्ग लंबी वाली दूरी के बराबर है`),
+        delta: { carTrips: -(shareable.length - 1), kmDriven: round1(longest - total), outdoorMinutes: 0 },
       });
     }
 
-    // 3. Short car errands the user marked as possible by metro, bus, walk or cycle.
     errands
       .filter((e) => e.mode === 'car' && e.altPossible && !mergedIds.has(e.id) && (e.km || 0) <= 5)
-      .forEach((e) => {
+      .forEach((e) =>
         out.push({
           id: 'alt-mode-' + e.id,
           group: 'alt-mode',
           title: `Take a metro, bus, walk or cycle for "${e.name}"`,
-          detail: `Replaces a ${e.km} km car trip. Pick whichever mode the family marked possible.`,
+          titleHi: `"${e.name}" के लिए मेट्रो, बस, पैदल या साइकिल लें`,
+          detail: endS(`Replaces a ${e.km} km car trip. Pick whichever mode the family marked possible`),
+          detailHi: endS(`${e.km} km की कार यात्रा की जगह। परिवार जो साधन संभव मानता है, वह चुनें`),
           delta: { carTrips: -1, kmDriven: -(e.km || 0), outdoorMinutes: 0 },
-        });
-      });
+        }),
+      );
 
-    // 4. Indoor air hacks and sustainable alternatives. They change no receipt numbers.
     (tips || [])
       .filter((t) => tipApplies(t, input.home))
       .forEach((t) =>
@@ -106,7 +103,9 @@
           id: 'tip-' + t.id,
           group: t.kind === 'sustainable' ? 'sustainable' : 'indoor-hack',
           title: t.text,
+          titleHi: t.text_hi,
           detail: t.reason,
+          detailHi: t.reason_hi,
           source: t.source,
           sourceUrl: t.sourceUrl,
           delta: { carTrips: 0, kmDriven: 0, outdoorMinutes: 0 },
@@ -116,12 +115,83 @@
     return out;
   }
 
-  // accepted: { [changeId]: boolean }. A change with no entry is accepted by default.
+  // Plain-words receipt lines, in English and Hindi. Numbers stay as numerals.
+  function receiptLines(delta) {
+    const en = [];
+    const hi = [];
+    const c = delta.carTrips;
+    if (c === 0) {
+      en.push('No change in car trips');
+      hi.push('कार यात्राओं में कोई बदलाव नहीं');
+    } else if (c < 0) {
+      en.push(`${-c} fewer car ${-c === 1 ? 'trip' : 'trips'}`);
+      hi.push(`${-c} कार ${-c === 1 ? 'यात्रा' : 'यात्राएँ'} कम`);
+    } else {
+      en.push(`${c} more car ${c === 1 ? 'trip' : 'trips'}`);
+      hi.push(`${c} कार ${c === 1 ? 'यात्रा' : 'यात्राएँ'} ज़्यादा`);
+    }
+    const k = delta.kmDriven;
+    if (k === 0) {
+      en.push('no change in km driven');
+      hi.push('ड्राइविंग (km) में कोई बदलाव नहीं');
+    } else if (k < 0) {
+      en.push(`${-k} km less driving`);
+      hi.push(`${-k} km कम ड्राइविंग`);
+    } else {
+      en.push(`${k} km more driving`);
+      hi.push(`${k} km ज़्यादा ड्राइविंग`);
+    }
+    const o = delta.outdoorMinutes;
+    if (o === 0) {
+      en.push('no change in outdoor minutes');
+      hi.push('बाहर के मिनटों में कोई बदलाव नहीं');
+    } else if (o < 0) {
+      en.push(`${-o} fewer outdoor minutes`);
+      hi.push(`${-o} बाहर के मिनट कम`);
+    } else {
+      en.push(`${o} more outdoor minutes`);
+      hi.push(`${o} बाहर के मिनट ज़्यादा`);
+    }
+    return { en, hi };
+  }
+
+  function fixedLine(fixed) {
+    if (!fixed.length) {
+      return { en: 'No fixed items in this routine.', hi: 'इस दिनचर्या में कोई तय गतिविधि नहीं है।' };
+    }
+    const names = fixed.map((f) => f.name).join(', ');
+    return {
+      en: `Fixed items stay as they are: ${names}.`,
+      hi: `ये तय गतिविधियाँ जैसी हैं वैसी रहेंगी: ${names}।`,
+    };
+  }
+
+  const ASSUMPTIONS = {
+    en: [
+      'Car trips: each car errand and each car school or work trip counts as one trip.',
+      'Km driven: from the distances you entered. A shared trip is assumed to use the longer errand distance.',
+      'Outdoor minutes: only the minutes you entered as outdoor. Nothing here measures air or exposure.',
+      'These numbers describe your routine. They are not a measure of PM2.5, emissions or health.',
+    ],
+    hi: [
+      'कार यात्राएँ: हर कार वाला काम और हर कार वाली स्कूल या काम की यात्रा एक यात्रा गिनी जाती है।',
+      'कुल किलोमीटर: आपके डाले गए किलोमीटर से। साथ की यात्रा में लंबी वाली दूरी मानी जाती है।',
+      'बाहर के मिनट: केवल वे मिनट जो आपने बाहर के बताए। यहाँ हवा या संपर्क नहीं मापा जाता।',
+      'ये संख्याएँ केवल आपकी दिनचर्या दिखाती हैं। ये PM2.5, उत्सर्जन या स्वास्थ्य का माप नहीं हैं।',
+    ],
+  };
+
+  // accepted: { [changeId]: boolean }.
+  // Routine changes are accepted unless rejected. Tips are not picked unless the family says "Will do".
   function computePlan(input, tips, accepted) {
     const acc = accepted || {};
     const before = baseline(input);
     const all = candidates(input, tips);
-    const changes = all.map((c) => ({ ...c, accepted: acc[c.id] !== false }));
+    const changes = all.map((c) => {
+      const isTip = TIP_GROUPS.includes(c.group);
+      const yes = isTip ? acc[c.id] === true : acc[c.id] !== false;
+      return { ...c, accepted: yes };
+    });
     const applied = changes.filter((c) => c.accepted);
 
     const delta = {
@@ -135,20 +205,20 @@
       outdoorMinutes: before.outdoorMinutes + delta.outdoorMinutes,
     };
 
-    const fixed = (input.activities || []).filter((a) => a.kind === 'fixed');
+    const fixed = (input.activities || []).filter((a) => a.kind === 'fixed').map((a) => ({ id: a.id, name: a.name }));
     return {
       changes,
-      fixed: fixed.map((a) => ({ id: a.id, name: a.name })),
+      fixed,
+      fixedLine: fixedLine(fixed),
+      tipsPicked: changes
+        .filter((c) => c.accepted && TIP_GROUPS.includes(c.group))
+        .map((c) => ({ id: c.id, title: c.title, titleHi: c.titleHi })),
       receipt: {
         before,
         after,
         delta,
-        assumptions: [
-          'Car trips: each car errand and each car school or work trip counts as one trip.',
-          'Km driven: from the distances you entered. A shared trip is assumed to use the longer errand distance.',
-          'Outdoor minutes: only the minutes you entered as outdoor. Nothing here measures air or exposure.',
-          'These numbers describe your routine. They are not a measure of PM2.5, emissions or health.',
-        ],
+        lines: receiptLines(delta),
+        assumptions: ASSUMPTIONS,
       },
     };
   }
@@ -170,5 +240,5 @@
     };
   }
 
-  return { baseline, candidates, computePlan, tipApplies, demoInput, DIRTY_FUELS };
+  return { baseline, candidates, computePlan, tipApplies, demoInput, receiptLines, fixedLine, endS, DIRTY_FUELS, ASSUMPTIONS };
 });

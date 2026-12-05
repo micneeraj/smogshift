@@ -122,7 +122,7 @@ test('plan changes carry the source URL for tips', () => {
 
 test('receipt carries assumptions and no PM2.5, exposure or health claim', () => {
   const { receipt } = P.computePlan(demo(), TIPS, {});
-  const text = receipt.assumptions.join(' ').toLowerCase();
+  const text = receipt.assumptions.en.join(' ').toLowerCase();
   assert.ok(text.includes('not a measure of pm2.5'));
   assert.ok(!/reduc\w* (your )?exposure|improv\w* (your )?health|cleaner air|lowers pm/.test(text));
 });

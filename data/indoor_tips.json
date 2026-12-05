@@ -4,7 +4,9 @@
     "kind": "indoor",
     "when": "always",
     "text": "On poor to severe air days, keep doors and windows shut in the morning and late evening. If you need fresh air, open them between 12 PM and 4 PM.",
+    "text_hi": "प्रदूषण वाले दिनों में सुबह और देर शाम दरवाज़े और खिड़कियाँ बंद रखें। ताज़ी हवा ज़रूरी हो तो दोपहर 12 बजे से शाम 4 बजे के बीच खोलें।",
     "reason": "Outdoor air is usually most polluted in the morning and late evening.",
+    "reason_hi": "सुबह और देर शाम बाहर की हवा आम तौर पर सबसे ज़्यादा प्रदूषित होती है।",
     "source": "Advisory on Air Pollution and Health, Ministry of Health and Family Welfare (NCDC, National Programme on Climate Change and Human Health)",
     "sourceUrl": "https://ncdc.mohfw.gov.in/wp-content/uploads/2024/05/1-ADVISORY-ON-AIR-POLLUTION-AND-HEALTH.pdf"
   },
@@ -13,7 +15,9 @@
     "kind": "indoor",
     "when": "always",
     "text": "Do not burn incense sticks or mosquito coils in closed rooms.",
+    "text_hi": "बंद कमरों में अगरबत्ती या मच्छर कॉइल न जलाएँ।",
     "reason": "Burning them indoors adds smoke to the air inside the room.",
+    "reason_hi": "घर के अंदर जलाने से कमरे की हवा में धुआँ बढ़ता है।",
     "source": "Advisory on Air Pollution and Health, Ministry of Health and Family Welfare (NCDC, National Programme on Climate Change and Human Health)",
     "sourceUrl": "https://ncdc.mohfw.gov.in/wp-content/uploads/2024/05/1-ADVISORY-ON-AIR-POLLUTION-AND-HEALTH.pdf"
   },
@@ -22,7 +26,9 @@
     "kind": "indoor",
     "when": "always",
     "text": "Wet mop instead of sweeping or dry dusting. If you vacuum, use one with a HEPA filter.",
+    "text_hi": "झाड़ू या सूखी सफ़ाई की जगह गीला पोंछा लगाएँ। वैक्यूम करें तो HEPA फ़िल्टर वाला लें।",
     "reason": "Dry sweeping and dusting lift settled dust back into the air.",
+    "reason_hi": "सूखी झाड़ू और सफ़ाई से जमी धूल फिर हवा में उड़ती है।",
     "source": "Advisory on Air Pollution and Health, Ministry of Health and Family Welfare (NCDC, National Programme on Climate Change and Human Health)",
     "sourceUrl": "https://ncdc.mohfw.gov.in/wp-content/uploads/2024/05/1-ADVISORY-ON-AIR-POLLUTION-AND-HEALTH.pdf"
   },
@@ -31,7 +37,9 @@
     "kind": "sustainable",
     "when": "dirtyFuel",
     "text": "Cook with gas or electricity. Avoid burning wood, coal, dung or kerosene at home.",
+    "text_hi": "खाना गैस या बिजली पर बनाएँ। घर में लकड़ी, कोयला, उपले या मिट्टी का तेल न जलाएँ।",
     "reason": "Burning these fuels at home puts smoke inside the house.",
+    "reason_hi": "घर में इन ईंधनों को जलाने से धुआँ घर के अंदर आता है।",
     "source": "Advisory on Air Pollution and Health, Ministry of Health and Family Welfare (NCDC, National Programme on Climate Change and Human Health)",
     "sourceUrl": "https://ncdc.mohfw.gov.in/wp-content/uploads/2024/05/1-ADVISORY-ON-AIR-POLLUTION-AND-HEALTH.pdf"
   },
@@ -40,7 +48,9 @@
     "kind": "indoor",
     "when": "purifier",
     "text": "If you use an air purifier, follow the maker's instructions, clean or replace filters on time, and avoid ozone-generating models.",
+    "text_hi": "एयर प्यूरीफ़ायर हो तो निर्माता के निर्देश मानें, फ़िल्टर समय पर साफ़ या बदलें, और ओज़ोन बनाने वाले मॉडल से बचें।",
     "reason": "A purifier only works well when its filters are maintained and it does not add ozone.",
+    "reason_hi": "प्यूरीफ़ायर तभी ठीक काम करता है जब उसके फ़िल्टर रखरखाव में हों और वह ओज़ोन न बढ़ाए।",
     "source": "Advisory on Air Pollution and Health, Ministry of Health and Family Welfare (NCDC, National Programme on Climate Change and Human Health)",
     "sourceUrl": "https://ncdc.mohfw.gov.in/wp-content/uploads/2024/05/1-ADVISORY-ON-AIR-POLLUTION-AND-HEALTH.pdf"
   },
@@ -49,7 +59,9 @@
     "kind": "indoor",
     "when": "always",
     "text": "Run the AC on recirculate mode so it does not pull in outside air.",
+    "text_hi": "AC को रीसर्कुलेट मोड पर चलाएँ ताकि वह बाहर की हवा न खींचे।",
     "reason": "Recirculate mode keeps the air already inside the room in use, instead of drawing in outside air.",
+    "reason_hi": "रीसर्कुलेट मोड में कमरे की पहले से मौजूद हवा ही इस्तेमाल होती है, बाहर की हवा नहीं खिंचती।",
     "source": "Advisory on Air Pollution and Health, Ministry of Health and Family Welfare (NCDC, National Programme on Climate Change and Human Health)",
     "sourceUrl": "https://ncdc.mohfw.gov.in/wp-content/uploads/2024/05/1-ADVISORY-ON-AIR-POLLUTION-AND-HEALTH.pdf"
   },
@@ -58,7 +70,9 @@
     "kind": "sustainable",
     "when": "always",
     "text": "Do not burn leaves, waste or firecrackers.",
+    "text_hi": "पत्ते, कचरा या पटाखे न जलाएँ।",
     "reason": "Burning these adds smoke to the air outside as well as inside.",
+    "reason_hi": "इन्हें जलाने से बाहर की हवा में भी धुआँ बढ़ता है।",
     "source": "Advisory on Air Pollution and Health, Ministry of Health and Family Welfare (NCDC, National Programme on Climate Change and Human Health)",
     "sourceUrl": "https://ncdc.mohfw.gov.in/wp-content/uploads/2024/05/1-ADVISORY-ON-AIR-POLLUTION-AND-HEALTH.pdf"
   }

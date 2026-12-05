@@ -373,28 +373,40 @@
       ['Sustainable alternatives', sectionOf('sustainable')],
     ];
 
+    // Routine changes: Accept / Reject. Tips: "Will do" / "Skip". Tips stay out of the numbers.
     const changeHtml = (c) => {
+      const isTip = c.group === 'indoor-hack' || c.group === 'sustainable';
       const yes = c.accepted;
-      return `<div class="change ${yes ? '' : 'off'}" data-change="${esc(c.id)}">
+      const controls = isTip
+        ? `<div class="toggle" role="group" aria-label="${esc(c.title)}">
+            <button class="seg" aria-pressed="${yes}" data-accept="${esc(c.id)}" data-val="1">Will do</button>
+            <button class="seg" aria-pressed="${state.accepted[c.id] === false}" data-accept="${esc(c.id)}" data-val="0">Skip</button>
+          </div>`
+        : `<div class="toggle" role="group" aria-label="Accept or reject: ${esc(c.title)}">
+            <button class="seg" aria-pressed="${yes}" data-accept="${esc(c.id)}" data-val="1">Accept</button>
+            <button class="seg" aria-pressed="${!yes}" data-accept="${esc(c.id)}" data-val="0">Reject</button>
+          </div>`;
+      return `<div class="change ${yes || isTip ? '' : 'off'}" data-change="${esc(c.id)}">
         <div>
           <div class="t">${esc(c.title)}</div>
           <div class="d">${esc(c.detail)}</div>
         </div>
-        <div class="toggle" role="group" aria-label="Accept or reject: ${esc(c.title)}">
-          <button class="seg" aria-pressed="${yes}" data-accept="${esc(c.id)}" data-val="1">Accept</button>
-          <button class="seg" aria-pressed="${!yes}" data-accept="${esc(c.id)}" data-val="0">Reject</button>
-        </div>
+        ${controls}
       </div>`;
     };
 
-    const tipSource = (state.tips[0] && state.tips[0].sourceUrl) || '';
-    const tipSourceTitle = (state.tips[0] && state.tips[0].source) || '';
     const sectionsHtml = sections.map(([title, list]) => `
       <div class="card">
         <h2>${esc(title)}</h2>
         ${list.length ? list.map(changeHtml).join('') : '<p class="empty">Nothing to suggest here for this routine.</p>'}
-        ${title !== 'Low-emission routine' && list.length && tipSource ? `<p class="small-print">Source: <a href="${esc(tipSource)}" target="_blank" rel="noopener noreferrer">${esc(tipSourceTitle)}</a></p>` : ''}
       </div>`).join('');
+
+    const tipSource = (state.tips[0] && state.tips[0].sourceUrl) || '';
+    const tipSourceTitle = (state.tips[0] && state.tips[0].source) || '';
+    const tipSourceCard = tipSource
+      ? `<p class="small-print source-line">Source for the indoor and sustainable tips: <a href="${esc(tipSource)}" target="_blank" rel="noopener noreferrer">${esc(tipSourceTitle)}</a></p>`
+      : '';
+    const pickedTips = plan.tipsPicked || [];
 
     const maxCar = Math.max(r.before.carTrips, 1);
     const maxKm = Math.max(r.before.kmDriven, 1);
@@ -406,15 +418,17 @@
     screens.plan.innerHTML = `
       <p class="eyebrow">Step 3</p>
       <h1 id="h-plan">Your SmogShift plan</h1>
-      <p class="lede">School drop is fixed. Here is what this family can change about the rest of its day.</p>
+      <p class="lede">Here is what this family can change about the rest of its day.</p>
 
       <div class="card">
         <h2>Fixed, kept as is</h2>
-        <p>${plan.fixed.length ? plan.fixed.map((f) => `<span class="pill fixed">${esc(f.name)}</span>`).join(' ') : '<span class="empty">No fixed items.</span>'}</p>
+        <p>${esc(plan.fixedLine.en)}</p>
+        <p>${plan.fixed.length ? plan.fixed.map((f) => `<span class="pill fixed">${esc(f.name)}</span>`).join(' ') : ''}</p>
         ${readings ? `<p class="small-print"><span class="label-chip">${esc(readings.label)}</span><br/>Nearest to ${esc(readings.area.name)}: ${(readings.nearest || []).map((n) => `${esc(n.station)} ${esc(n.display)}`).join(' · ')}</p>` : ''}
       </div>
 
       ${sectionsHtml}
+      ${tipSourceCard ? `<div class="card source-card">${tipSourceCard}</div>` : ''}
 
       <div class="card receipt" aria-live="polite">
         <p class="eyebrow">Impact receipt</p>
@@ -423,26 +437,34 @@
           <div class="metric">
             <div class="k">Car trips</div>
             <div class="ba"><span class="before">${fmt(r.before.carTrips)}</span><span class="arrow">→</span><span class="after">${fmt(r.after.carTrips)}</span></div>
-            <span class="${deltaCls(r.delta.carTrips)}">${signed(r.delta.carTrips)} trips</span>
+            <span class="${deltaCls(r.delta.carTrips)}">${esc(r.lines.en[0])}</span>
             ${bar(r.before.carTrips, r.after.carTrips, maxCar)}
           </div>
           <div class="metric">
             <div class="k">Km driven</div>
             <div class="ba"><span class="before">${fmt(r.before.kmDriven)}</span><span class="arrow">→</span><span class="after">${fmt(r.after.kmDriven)}</span></div>
-            <span class="${deltaCls(r.delta.kmDriven)}">${signed(r.delta.kmDriven)} km</span>
+            <span class="${deltaCls(r.delta.kmDriven)}">${esc(r.lines.en[1])}</span>
             ${bar(r.before.kmDriven, r.after.kmDriven, maxKm)}
           </div>
           <div class="metric">
             <div class="k">Outdoor minutes</div>
             <div class="ba"><span class="before">${fmt(r.before.outdoorMinutes)}</span><span class="arrow">→</span><span class="after">${fmt(r.after.outdoorMinutes)}</span></div>
-            <span class="${deltaCls(r.delta.outdoorMinutes)}">${signed(r.delta.outdoorMinutes)} min</span>
+            <span class="${deltaCls(r.delta.outdoorMinutes)}">${esc(r.lines.en[2])}</span>
             ${bar(r.before.outdoorMinutes, r.after.outdoorMinutes, maxOut)}
           </div>
         </div>
         <details>
           <summary>Assumptions</summary>
-          <ul>${r.assumptions.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>
+          <ul>${r.assumptions.en.map((a) => `<li>${esc(a)}</li>`).join('')}</ul>
         </details>
+      </div>
+
+      <div class="card picked-tips">
+        <h2>Tips the family picked</h2>
+        <p class="small-print">Tips are not counted in the receipt numbers above.</p>
+        ${pickedTips.length
+          ? `<ul>${pickedTips.map((t) => `<li>${esc(t.title)}</li>`).join('')}</ul>`
+          : '<p class="empty">No tips picked yet. Choose "Will do" on any tip above.</p>'}
       </div>
 
       <div class="card explain" id="explain-box" aria-live="polite">

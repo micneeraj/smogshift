@@ -71,7 +71,7 @@ See `.env.example`.
 | Variable | Needed for | If missing |
 |---|---|---|
 | `GEMINI_API_KEY` | Gemini explanations and follow-up | Template text |
-| `GEMINI_MODEL` | Optional model override (default `gemini-2.5-flash`) | — |
+| `GEMINI_MODEL` | Optional model override (default `gemini-3.5-flash-lite`; `gemini-2.5-flash` returned HTTP 404 for the key used in testing) | — |
 | `DATAGOV_API_KEY` | Live mode | Replay with stale label |
 | `PORT` | Local port (default 3000) | — |
 

@@ -62,7 +62,7 @@ test('a clean Gemini reply is used', async () => {
 test('no key: template text is used', async () => {
   const out = await G.explain(plan(), { apiKey: '' });
   assert.equal(out.source, 'template');
-  assert.match(out.hi, /स्कूल ड्रॉप/);
+  assert.match(out.hi, /तय गतिविधियाँ/);
 });
 
 test('network failure on Gemini falls back to template', async () => {
