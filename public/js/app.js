@@ -61,6 +61,32 @@
     return res.json();
   }
 
+  // ---------- Visual chrome: progress bar and the haze level ----------
+  const PROGRESS = { area: 33, routine: 66, plan: 100 };
+  function setChrome(name) {
+    const bar = document.getElementById('progress-bar');
+    if (bar) bar.style.width = PROGRESS[name] + '%';
+    // The haze lifts as the family builds a plan. Purely visual.
+    document.body.dataset.haze = name === 'area' ? '0' : name === 'routine' ? '1' : document.body.dataset.haze || '1';
+  }
+  function setHazeFromPlan(plan) {
+    const applied = plan.changes.filter((c) => c.accepted).length;
+    document.body.dataset.haze = String(Math.max(1, Math.min(4, applied)));
+  }
+
+  // Small inline icons only. Each is a 24px outline glyph.
+  const ICON = {
+    lock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    house: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg>',
+    leaf: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19l7-7"/></svg>',
+    route: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H14a3 3 0 0 0 0-6h-4a3 3 0 0 1 0-6h5.5"/></svg>',
+  };
+  function iconFor(group) {
+    if (group === 'indoor-hack' || group === 'indoor-move') return ICON.house;
+    if (group === 'sustainable') return ICON.leaf;
+    return ICON.route;
+  }
+
   // ---------- Routing ----------
   function currentRoute() {
     const raw = location.hash.replace(/^#\/?/, '');
@@ -83,6 +109,7 @@
       state.accepted = {};
     }
     show(r.name);
+    setChrome(r.name);
     if (r.name === 'area') await renderArea();
     if (r.name === 'routine') renderRoutine();
     if (r.name === 'plan') {
@@ -110,9 +137,12 @@
       .join('');
 
     screens.area.innerHTML = `
+      <div class="hero">
       <p class="eyebrow">Step 1</p>
       <h1 id="h-area">Where is your family?</h1>
       <p class="lede">We show the nearest CPCB stations to your area, and how much the air differs across Delhi tonight.</p>
+      </div>
+      <div style="height:22px"></div>
 
       <div class="card">
         <div class="grid two">
@@ -140,12 +170,13 @@
         <h2>Nearest stations</h2>
         <p class="small-print" style="margin-top:-4px">${esc(r.valueLabel)}</p>
         <div class="station-list">
-          ${nearest.map(stationCard).join('')}
+          ${nearest.map((s) => stationCard(s, r.stations)).join('')}
         </div>
       </div>
 
-      <div class="card">
+      <div class="card spread-card">
         <h2>Across Delhi tonight</h2>
+        ${spread ? spreadStrip(r.stations) : ''}
         ${spread ? `<p class="spread" role="note">
           <span>Highest: <strong>${esc(spread.high.station)} ${esc(spread.high.avg)}</strong></span>
           <span>vs lowest: <strong>${esc(spread.low.station)} ${esc(spread.low.avg)}</strong></span>
@@ -171,14 +202,50 @@
     });
   }
 
-  function stationCard(s) {
+  // Position of a value between the lowest and highest available reading tonight (0 to 100).
+  function scalePos(value, all) {
+    const ok = all.filter((s) => s.available).map((s) => s.avg);
+    const lo = Math.min(...ok);
+    const hi = Math.max(...ok);
+    return hi === lo ? 50 : ((value - lo) / (hi - lo)) * 100;
+  }
+
+  function stationCard(s, all) {
     const na = !s.available;
+    const pos = na ? 0 : scalePos(s.avg, all);
     return `<article class="station">
       <div class="name">${esc(s.station)}</div>
       <div class="meta">${esc(s.agency)} · ${esc(s.distanceKm)} km away</div>
       <div class="value ${na ? 'na' : ''}">${na ? 'Reading unavailable' : esc(s.display)}</div>
-      ${na ? '' : `<div class="meta">range ${esc(s.min)} to ${esc(s.max)}</div>`}
+      ${na
+        ? ''
+        : `<div class="rank" style="--pos:${pos.toFixed(1)}%" role="img" aria-label="Ranked ${Math.round(pos)} percent of the way from lowest to highest tonight"></div>
+           <div class="rank-note">Lowest to highest tonight · range ${esc(s.min)} to ${esc(s.max)}</div>`}
     </article>`;
+  }
+
+  // All stations on one line, lowest to highest. Tikri Kalan is a hollow dot: no reading.
+  function spreadStrip(all) {
+    const ok = all.filter((s) => s.available).sort((a, b) => a.avg - b.avg);
+    const hollow = all.filter((s) => !s.available);
+    const marked = new Set(['NSIT Dwarka', 'DTU']);
+    const dots = ok
+      .map((s) => {
+        const pos = scalePos(s.avg, all).toFixed(2);
+        const isMarked = marked.has(s.station);
+        const label = isMarked
+          ? `<span class="strip-label ${s.station === 'DTU' ? 'up edge-r' : 'edge-l'}" style="left:${pos}%">${esc(s.station)} ${esc(s.display)}</span>`
+          : '';
+        return `<span class="strip-dot ${isMarked ? 'marked' : ''}" style="left:${pos}%" title="${esc(s.station)}: ${esc(s.display)}"></span>${label}`;
+      })
+      .join('');
+    const none = hollow
+      .map((s) => `<span class="strip-dot hollow" style="left:100%" title="${esc(s.station)}: Reading unavailable"></span><span class="strip-label hollow edge-r" style="left:100%">${esc(s.station)}: Reading unavailable</span>`)
+      .join('');
+    return `<div class="strip" role="img" aria-label="All stations from lowest to highest tonight">
+      <div class="strip-line"></div>${dots}${none}
+    </div>
+    <div class="strip-scale"><span>Lowest tonight</span><span>Highest tonight</span></div>`;
   }
 
   // ---------- Screen 2: Your family routine ----------
@@ -198,7 +265,10 @@
       </div>`).join('');
 
     const actRows = s.activities.map((a) => `
-      <div class="item" data-kind="activity" data-id="${esc(a.id)}">
+      <div class="item ${a.kind === 'fixed' ? 'fixed-item' : ''}" data-kind="activity" data-id="${esc(a.id)}">
+        <div class="item-head">${a.kind === 'fixed'
+          ? `<span class="tag-fixed">${ICON.lock}Fixed</span>`
+          : '<span class="tag-change">Can change</span>'}<span class="small-print">${esc(a.time || 'No time set')}</span></div>
         <div class="row">
           <div><label for="an-${esc(a.id)}">Name</label><input type="text" id="an-${esc(a.id)}" data-f="name" value="${esc(a.name)}" /></div>
           <div><label for="ak-${esc(a.id)}">Type</label>
@@ -364,6 +434,7 @@
       return;
     }
     const plan = computed();
+    setHazeFromPlan(plan);
     const r = plan.receipt;
     const readings = state.readings;
     const sectionOf = (g) => plan.changes.filter((c) => c.group === g);
@@ -377,6 +448,7 @@
     const changeHtml = (c) => {
       const isTip = c.group === 'indoor-hack' || c.group === 'sustainable';
       const yes = c.accepted;
+      const icon = `<span class="ico ${c.accepted ? 'good' : ''}">${iconFor(c.group)}</span>`;
       const controls = isTip
         ? `<div class="toggle" role="group" aria-label="${esc(c.title)}">
             <button class="seg" aria-pressed="${yes}" data-accept="${esc(c.id)}" data-val="1">Will do</button>
@@ -387,6 +459,7 @@
             <button class="seg" aria-pressed="${!yes}" data-accept="${esc(c.id)}" data-val="0">Reject</button>
           </div>`;
       return `<div class="change ${yes || isTip ? '' : 'off'}" data-change="${esc(c.id)}">
+        ${icon}
         <div>
           <div class="t">${esc(c.title)}</div>
           <div class="d">${esc(c.detail)}</div>
@@ -398,7 +471,7 @@
     const sectionsHtml = sections.map(([title, list]) => `
       <div class="card">
         <h2>${esc(title)}</h2>
-        ${list.length ? list.map(changeHtml).join('') : '<p class="empty">Nothing to suggest here for this routine.</p>'}
+        ${list.length ? `<div class="tip-list">${list.map(changeHtml).join('')}</div>` : '<p class="empty">Nothing to suggest here for this routine.</p>'}
       </div>`).join('');
 
     const tipSource = (state.tips[0] && state.tips[0].sourceUrl) || '';
@@ -416,9 +489,12 @@
     const hiLang = state.explain ? state.explain : null;
 
     screens.plan.innerHTML = `
+      <div class="hero">
       <p class="eyebrow">Step 3</p>
       <h1 id="h-plan">Your SmogShift plan</h1>
+      <p class="headline">${esc(r.lines.en[0])} · ${esc(r.lines.en[2])}</p>
       <p class="lede">Here is what this family can change about the rest of its day.</p>
+      </div>
 
       <div class="card">
         <h2>Fixed, kept as is</h2>
@@ -431,24 +507,26 @@
       ${tipSourceCard ? `<div class="card source-card">${tipSourceCard}</div>` : ''}
 
       <div class="card receipt" aria-live="polite">
-        <p class="eyebrow">Impact receipt</p>
-        <h2>Before and after, from your own inputs</h2>
+        <div class="receipt-head">
+          <h2>Impact receipt</h2>
+          <span class="small-print">Before and after, from your own inputs</span>
+        </div>
         <div class="compare">
           <div class="metric">
             <div class="k">Car trips</div>
-            <div class="ba"><span class="before">${fmt(r.before.carTrips)}</span><span class="arrow">→</span><span class="after">${fmt(r.after.carTrips)}</span></div>
+            <div class="ba"><span class="before">${fmt(r.before.carTrips)}</span><span class="arrow" aria-hidden="true">→</span><span class="after count" data-from="${r.before.carTrips}" data-to="${r.after.carTrips}">${fmt(r.after.carTrips)}</span></div>
             <span class="${deltaCls(r.delta.carTrips)}">${esc(r.lines.en[0])}</span>
             ${bar(r.before.carTrips, r.after.carTrips, maxCar)}
           </div>
           <div class="metric">
             <div class="k">Km driven</div>
-            <div class="ba"><span class="before">${fmt(r.before.kmDriven)}</span><span class="arrow">→</span><span class="after">${fmt(r.after.kmDriven)}</span></div>
+            <div class="ba"><span class="before">${fmt(r.before.kmDriven)}</span><span class="arrow" aria-hidden="true">→</span><span class="after count" data-from="${r.before.kmDriven}" data-to="${r.after.kmDriven}">${fmt(r.after.kmDriven)}</span></div>
             <span class="${deltaCls(r.delta.kmDriven)}">${esc(r.lines.en[1])}</span>
             ${bar(r.before.kmDriven, r.after.kmDriven, maxKm)}
           </div>
           <div class="metric">
             <div class="k">Outdoor minutes</div>
-            <div class="ba"><span class="before">${fmt(r.before.outdoorMinutes)}</span><span class="arrow">→</span><span class="after">${fmt(r.after.outdoorMinutes)}</span></div>
+            <div class="ba"><span class="before">${fmt(r.before.outdoorMinutes)}</span><span class="arrow" aria-hidden="true">→</span><span class="after count" data-from="${r.before.outdoorMinutes}" data-to="${r.after.outdoorMinutes}">${fmt(r.after.outdoorMinutes)}</span></div>
             <span class="${deltaCls(r.delta.outdoorMinutes)}">${esc(r.lines.en[2])}</span>
             ${bar(r.before.outdoorMinutes, r.after.outdoorMinutes, maxOut)}
           </div>
@@ -467,7 +545,7 @@
           : '<p class="empty">No tips picked yet. Choose "Will do" on any tip above.</p>'}
       </div>
 
-      <div class="card explain" id="explain-box" aria-live="polite">
+      <div class="card explain assistant" id="explain-box" aria-live="polite">
         <p class="eyebrow">Explained in English and Hindi</p>
         ${renderExplain(hiLang)}
       </div>
@@ -495,7 +573,30 @@
       });
     });
     $('#qa-form').addEventListener('submit', askFollowUp);
+    countUp();
     if (!state.explain) scheduleExplain(0);
+  }
+
+  // Receipt numbers count up from the before value to the after value. Ends on the exact same text.
+  function countUp() {
+    const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    screens.plan.querySelectorAll('.count').forEach((el) => {
+      const from = Number(el.dataset.from);
+      const to = Number(el.dataset.to);
+      const decimals = (String(to).split('.')[1] || '').length;
+      const final = fmt(to);
+      if (reduce || from === to) { el.textContent = final; return; }
+      const start = performance.now();
+      const dur = 900;
+      const step = (now) => {
+        const t = Math.min(1, (now - start) / dur);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const v = from + (to - from) * eased;
+        el.textContent = t >= 1 ? final : Number(v.toFixed(decimals)).toLocaleString('en-IN', { maximumFractionDigits: decimals });
+        if (t < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    });
   }
 
   function renderExplain(ex) {
