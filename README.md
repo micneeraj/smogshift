@@ -55,7 +55,7 @@ npm test
 
 ## Deploy (free)
 
-The repo includes `render.yaml` for Render's free Node web service.
+The repo includes `render.yaml` for Render's free Node web service. The hosted app runs in Render's **Oregon** region. Google's Gemini API refuses calls from Render's Singapore region ("User location is not supported"), so do not switch it back to Singapore.
 
 1. Push the repo to GitHub.
 2. In Render, create a new Blueprint from the repo. Render reads `render.yaml`.
