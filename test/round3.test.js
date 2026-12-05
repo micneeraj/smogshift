@@ -110,7 +110,8 @@ test('a Gemini key is never echoed in the note on failure', async () => {
     fetchImpl: async () => ({ ok: false, status: 404, json: async () => ({}) }),
   });
   assert.equal(out.source, 'template');
-  assert.match(out.note, /gemini-http-404/);
+  assert.match(out.note, /model not found/);
+  assert.equal(out.httpStatus, 404);
   assert.ok(!out.note.includes(secret));
 });
 

@@ -8,7 +8,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test test/planner.test.js test/readings.test.js test/gemini-live.test.js test/server.test.js test/round3.test.js"
+    "test": "node --test test/planner.test.js test/readings.test.js test/gemini-live.test.js test/server.test.js test/round3.test.js test/gemini-health.test.js"
   },
   "engines": {
     "node": ">=18"

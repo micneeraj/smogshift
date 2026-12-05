@@ -117,6 +117,28 @@ async function handle(req, res) {
     const out = await gemini.ask(String(body.question || ''), plan, { apiKey: process.env.GEMINI_API_KEY });
     return send(res, 200, out);
   }
+  // One tiny Gemini call. Returns Google's status and message, never the key.
+  if (req.method === 'GET' && p === '/api/health/gemini') {
+    const key = gemini.cleanKey(process.env.GEMINI_API_KEY);
+    const model = gemini.MODEL;
+    if (!key) {
+      return send(res, 200, { ok: false, model, httpStatus: null, googleStatus: null, googleMessage: null, reason: 'GEMINI_API_KEY is not set' });
+    }
+    try {
+      await gemini.callGemini({ apiKey: key, prompt: 'Reply with JSON {"ok": "yes"}' });
+      return send(res, 200, { ok: true, model, httpStatus: 200, googleStatus: 'OK', googleMessage: null, reason: 'working' });
+    } catch (err) {
+      console.error(`[gemini-health] model=${model} http=${err.httpStatus || '-'} status=${err.googleStatus || '-'} message=${err.googleMessage || '-'}`);
+      return send(res, 200, {
+        ok: false,
+        model,
+        httpStatus: err.httpStatus ?? null,
+        googleStatus: err.googleStatus ?? null,
+        googleMessage: err.googleMessage ?? null,
+        reason: err.reason || 'network error',
+      });
+    }
+  }
   if (req.method === 'GET') return staticFile(res, p);
   return send(res, 405, { error: 'method not allowed' });
 }
