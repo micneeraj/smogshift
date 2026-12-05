@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: smogshift
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/config
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: DATAGOV_API_KEY
+        sync: false

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="SmogShift: a family's low-emission routine and indoor air plan for Delhi's winter smog, built on recorded CPCB readings." />
+  <title>SmogShift · Urban Air Quality Assistant</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%234a90a4'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div class="brand"><span class="dot" aria-hidden="true"></span> SmogShift</div>
+    <nav class="steps" aria-label="Steps">
+      <a href="#/area" data-step="area">1 · Your area</a>
+      <a href="#/routine" data-step="routine">2 · Routine</a>
+      <a href="#/plan" data-step="plan">3 · Plan</a>
+    </nav>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section id="screen-area" class="screen" aria-labelledby="h-area" hidden></section>
+    <section id="screen-routine" class="screen" aria-labelledby="h-routine" hidden></section>
+    <section id="screen-plan" class="screen" aria-labelledby="h-plan" hidden></section>
+  </main>
+
+  <footer class="foot">
+    <p>Built by Neeraj Kumar</p>
+    <p class="fine">Readings: CPCB, via data.gov.in. Values are shown as published.</p>
+  </footer>
+
+  <script src="js/planner.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

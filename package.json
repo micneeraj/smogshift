@@ -1,0 +1,16 @@
+{
+  "name": "smogshift",
+  "version": "1.0.0",
+  "description": "SmogShift: a family's low-emission routine and indoor air plan for winter smog, built on recorded CPCB readings.",
+  "private": true,
+  "author": "Neeraj Kumar",
+  "license": "UNLICENSED",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/planner.test.js test/readings.test.js test/gemini-live.test.js test/server.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

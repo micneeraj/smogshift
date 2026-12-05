@@ -1,0 +1,58 @@
+[
+  {
+    "id": "windows-shut",
+    "kind": "indoor",
+    "when": "always",
+    "text": "Keep windows shut during the smoggiest hours and air out only when outdoor air is better.",
+    "reason": "Open windows let outdoor air in during the hours when it is most polluted.",
+    "source": "source pending"
+  },
+  {
+    "id": "no-burning-indoors",
+    "kind": "indoor",
+    "when": "always",
+    "text": "Avoid burning incense, mosquito coils or candles indoors.",
+    "reason": "They add smoke and fine particles to the air you breathe at home.",
+    "source": "source pending"
+  },
+  {
+    "id": "wet-mop",
+    "kind": "indoor",
+    "when": "always",
+    "text": "Wet-mop floors instead of dry sweeping.",
+    "reason": "Dry sweeping lifts settled dust back into the air.",
+    "source": "source pending"
+  },
+  {
+    "id": "kitchen-exhaust",
+    "kind": "indoor",
+    "when": "always",
+    "text": "Run the kitchen exhaust fan while cooking.",
+    "reason": "It pulls cooking smoke out of the kitchen instead of letting it spread.",
+    "source": "source pending"
+  },
+  {
+    "id": "purifier-bedroom",
+    "kind": "indoor",
+    "when": "purifier",
+    "text": "If you have a purifier, run it in the room where people sleep, with the doors closed.",
+    "reason": "A closed room is a smaller air volume for the purifier to clean.",
+    "source": "source pending"
+  },
+  {
+    "id": "no-waste-burning",
+    "kind": "sustainable",
+    "when": "always",
+    "text": "Do not burn leaves, garbage or other waste outdoors.",
+    "reason": "Burning waste adds smoke to the same air your neighbourhood breathes.",
+    "source": "source pending"
+  },
+  {
+    "id": "cleaner-cooking",
+    "kind": "sustainable",
+    "when": "dirtyFuel",
+    "text": "Where your fuel allows, move to LPG or induction for cooking.",
+    "reason": "Wood, coal and kerosene produce more smoke in the home than LPG or induction.",
+    "source": "source pending"
+  }
+]
