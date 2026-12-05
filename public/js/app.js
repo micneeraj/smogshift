@@ -379,7 +379,6 @@
         <div>
           <div class="t">${esc(c.title)}</div>
           <div class="d">${esc(c.detail)}</div>
-          ${c.source ? `<div class="src">Source: ${esc(c.source)}</div>` : ''}
         </div>
         <div class="toggle" role="group" aria-label="Accept or reject: ${esc(c.title)}">
           <button class="seg" aria-pressed="${yes}" data-accept="${esc(c.id)}" data-val="1">Accept</button>
@@ -388,10 +387,13 @@
       </div>`;
     };
 
+    const tipSource = (state.tips[0] && state.tips[0].sourceUrl) || '';
+    const tipSourceTitle = (state.tips[0] && state.tips[0].source) || '';
     const sectionsHtml = sections.map(([title, list]) => `
       <div class="card">
         <h2>${esc(title)}</h2>
         ${list.length ? list.map(changeHtml).join('') : '<p class="empty">Nothing to suggest here for this routine.</p>'}
+        ${title !== 'Low-emission routine' && list.length && tipSource ? `<p class="small-print">Source: <a href="${esc(tipSource)}" target="_blank" rel="noopener noreferrer">${esc(tipSourceTitle)}</a></p>` : ''}
       </div>`).join('');
 
     const maxCar = Math.max(r.before.carTrips, 1);

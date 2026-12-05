@@ -20,12 +20,13 @@ SmogShift is a working prototype for the Hack2Skill PromptWars Virtual Challenge
 - **Source:** the CPCB "Real time Air Quality Index from various locations" feed on data.gov.in (resource `3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69`), pollutant PM2.5, last update 05-12-2026 20:00:00 IST.
 - **Replay file:** `data/replay_2026-12-05_2000.csv`. These 11 rows are the only readings the app shows by default. Values are shown exactly as published, as "CPCB PM2.5 index (as published)". No unit is shown anywhere because the unit is not confirmed.
 - **Tikri Kalan** shows "Reading unavailable". It is never shown as clean air.
+- **Live mode needs an Indian network; the hosted demo runs on the recorded 5 Dec 2026, 8 PM IST CPCB replay.**
 - **Live mode** is off by default. When on, the server calls the same data.gov.in resource using `DATAGOV_API_KEY`. If the call fails or the data is more than 2 hours old, the app shows "Live data unavailable / stale" and falls back to the replay.
 - **Limits:**
   - The data.gov.in API only answers from Indian networks. Live mode will fail from outside India and fall back to the replay.
   - The replay is a single recorded snapshot, not a live feed.
   - Area coordinates are approximate centres, used only to rank the nearest stations.
-  - Indoor tips are general guidance. All sources are marked "source pending" until they are verified.
+  - Indoor tips are the seven points from the MoHFW / NCDC advisory "Advisory on Air Pollution and Health" (see `data/indoor_tips.json`). They are general guidance, not medical advice.
 
 ## GenAI
 

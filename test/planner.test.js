@@ -89,11 +89,11 @@ test('alt-mode suggestion replaces a short car errand and is not double-counted 
 test('purifier and dirty fuel tips appear only when they apply', () => {
   const input = demo();
   let plan = P.computePlan(input, TIPS, {});
-  assert.equal(find(plan, 'tip-purifier-bedroom'), undefined);
+  assert.equal(find(plan, 'tip-purifier-maintenance'), undefined);
   assert.equal(find(plan, 'tip-cleaner-cooking'), undefined);
   input.home = { rooms: 2, cookingFuel: 'wood', purifier: true };
   plan = P.computePlan(input, TIPS, {});
-  assert.ok(find(plan, 'tip-purifier-bedroom'));
+  assert.ok(find(plan, 'tip-purifier-maintenance'));
   assert.ok(find(plan, 'tip-cleaner-cooking'));
 });
 
@@ -104,8 +104,20 @@ test('tips and sustainable items change no receipt numbers', () => {
     .forEach((c) => assert.deepEqual(c.delta, { carTrips: 0, kmDriven: 0, outdoorMinutes: 0 }));
 });
 
-test('every indoor tip has a source field', () => {
-  TIPS.forEach((t) => assert.ok(typeof t.source === 'string' && t.source.length > 0, t.id));
+test('every tip cites the NCDC advisory, never "source pending"', () => {
+  const NCDC = 'https://ncdc.mohfw.gov.in/wp-content/uploads/2024/05/1-ADVISORY-ON-AIR-POLLUTION-AND-HEALTH.pdf';
+  assert.equal(TIPS.length, 7);
+  TIPS.forEach((t) => {
+    assert.match(t.source, /Advisory on Air Pollution and Health/, t.id);
+    assert.equal(t.sourceUrl, NCDC, t.id);
+    assert.ok(!/source pending/i.test(JSON.stringify(t)), t.id);
+  });
+});
+
+test('plan changes carry the source URL for tips', () => {
+  const plan = P.computePlan(demo(), TIPS, {});
+  const tip = plan.changes.find((c) => c.id === 'tip-windows-shut');
+  assert.equal(tip.sourceUrl, TIPS.find((t) => t.id === 'windows-shut').sourceUrl);
 });
 
 test('receipt carries assumptions and no PM2.5, exposure or health claim', () => {

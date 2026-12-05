@@ -108,6 +108,7 @@
           title: t.text,
           detail: t.reason,
           source: t.source,
+          sourceUrl: t.sourceUrl,
           delta: { carTrips: 0, kmDriven: 0, outdoorMinutes: 0 },
         }),
       );
