@@ -279,7 +279,7 @@
           <div><label for="at-${esc(a.id)}">Time</label><input type="time" id="at-${esc(a.id)}" data-f="time" value="${esc(a.time || '')}" /></div>
           <div><label for="am-${esc(a.id)}">Outdoor minutes</label><input type="number" min="0" id="am-${esc(a.id)}" data-f="minutes" value="${esc(a.minutes || 0)}" /></div>
         </div>
-        <div class="row" style="grid-template-columns:1fr 1fr 1fr auto; margin-top:8px; align-items:end">
+        <div class="row sub">
           <label class="check"><input type="checkbox" data-f="outdoor" ${a.outdoor ? 'checked' : ''}/> Outdoors</label>
           <label class="check"><input type="checkbox" data-f="isTrip" ${a.isTrip ? 'checked' : ''}/> Car trip</label>
           <div><label for="ak2-${esc(a.id)}">Trip km</label><input type="number" min="0" step="0.1" id="ak2-${esc(a.id)}" data-f="km" value="${esc(a.km || 0)}" /></div>
